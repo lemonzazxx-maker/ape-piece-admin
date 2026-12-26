@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- The page only reads from GitHub. Saving is done by you, on GitHub, signed in as yourself: there is no key or password here. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.github.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Ape Piece Admin</title>
+<style>
+  :root { color-scheme: light; --sea: #0d3b46; --paper: #f3e6c8; --paper2: #e8d6ae; --ink: #2c1d10; --soft: #6b5237; --line: #c9b283; --gold: #f0b429; --green: #2c7a4b; --red: #a8321c; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: var(--sea); color: var(--ink); font: 17px/1.5 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 16px 40px; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; line-height: 1.15; margin: 0; text-wrap: balance; }
+  h1 { font-size: 32px; color: var(--paper); margin-bottom: 22px; }
+  h2 { font-size: 24px; }
+  p { margin: 6px 0 0; }
+  a { color: inherit; font-weight: bold; }
+  .card { background: var(--paper); border-radius: 10px; padding: 24px; margin-bottom: 20px; }
+  .soft { color: var(--soft); }
+  label, legend { font-weight: bold; }
+  button, input, select { font: inherit; color: inherit; }
+  button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 7px; background: var(--ink); color: var(--paper); font-weight: bold; cursor: pointer; }
+  button:hover { background: #4a3320; }
+  button.gold { background: var(--gold); color: var(--ink); }
+  button.gold:hover { background: #ffc94d; }
+  button.plain { background: none; color: var(--red); text-decoration: underline; padding: 8px 10px; }
+  button.plain:hover { background: var(--paper2); }
+  :focus-visible { outline: 3px solid #1f7fb5; outline-offset: 2px; }
+  input[type=text], select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #9c8353; border-radius: 7px; background: #fffaf0; }
+  .field { margin-top: 18px; }
+  .field > input { margin-top: 6px; }
+
+  .beta { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .switch { flex: none; width: 128px; height: 60px; padding: 0; border-radius: 30px; position: relative; background: var(--red); color: #fff; font-size: 19px; }
+  .switch:hover { background: var(--red); }
+  .switch::after { content: ""; position: absolute; top: 6px; left: 6px; width: 48px; height: 48px; border-radius: 50%; background: var(--paper); transition: transform .18s; }
+  .switch span { position: absolute; top: 0; line-height: 60px; right: 20px; }
+  .switch[aria-checked=true] { background: var(--green); }
+  .switch[aria-checked=true]::after { transform: translateX(68px); }
+  .switch[aria-checked=true] span { right: auto; left: 24px; }
+
+  fieldset { border: 0; padding: 0; margin: 18px 0 0; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .pick label { border: 1px solid #9c8353; border-radius: 7px; padding: 12px; cursor: pointer; font-weight: normal; background: #fffaf0; display: flex; gap: 10px; }
+  .pick label:has(:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--paper2); }
+  .pick input { margin: 5px 0 0; flex: none; accent-color: var(--ink); }
+  .pick b { display: block; }
+  .pick small { font-size: 15px; color: var(--soft); line-height: 1.35; display: block; }
+
+  .crew { list-style: none; padding: 0; margin: 14px 0 0; }
+  .crew li { display: grid; grid-template-columns: 1fr 170px auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .crew b { overflow-wrap: anywhere; display: block; line-height: 1.3; }
+  .crew small { color: var(--soft); font-size: 15px; }
+  .bad { color: var(--red); font-weight: bold; }
+  .bad:empty { display: none; }
+
+  /* what isn't live yet, and how to make it live */
+  #bar { position: sticky; bottom: 0; background: var(--ink); color: var(--paper); border-top: 3px solid var(--gold); }
+  #bar > div { max-width: 720px; margin: 0 auto; padding: 14px 16px; }
+  .barRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .barRow b { flex: 1 1 200px; }
+  #bar button.quiet { background: none; border: 1px solid currentColor; }
+  #bar button.quiet:hover { background: #4a3320; }
+  #bar ol { margin: 4px 0 12px; padding-left: 22px; }
+  kbd { font: inherit; font-weight: bold; }
+  .touch { display: none; }
+  @media (pointer: coarse) { .touch { display: list-item; } .mouse { display: none; } }
+  #copyBox { width: 100%; height: 90px; margin-bottom: 12px; font: 14px/1.4 Consolas, monospace; }
+  #toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 8px; background: var(--ink); color: var(--paper); border: 1px solid var(--gold); z-index: 2; }
+  #toast.error { background: var(--red); color: #fff; border-color: #fff; }
+  @media (max-width: 560px) {
+    h1 { font-size: 27px; }
+    .card { padding: 18px; }
+    .pick { grid-template-columns: 1fr; }
+    .crew li { grid-template-columns: 1fr auto; }
+    .crew li > div { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ape Piece Admin</h1>
+
+  <section class="card" id="wait">
+    <p id="waitSays" role="status">Reading the beta file...</p>
+    <div class="field" id="retryBox" hidden><button id="retry" type="button">Try again</button></div>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="card">
+      <div class="beta">
+        <div>
+          <h2 id="betaTitle">Beta mode</h2>
+          <p id="betaSays"></p>
+        </div>
+        <button class="switch" id="beta" type="button" role="switch" aria-labelledby="betaTitle" aria-describedby="betaSays"><span></span></button>
+      </div>
+      <div class="field">
+        <label for="message">Message on the board while beta is off</label>
+        <input id="message" type="text" maxlength="200" placeholder="There's no current beta test." autocomplete="off">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Give someone mod</h2>
+      <form id="addForm" novalidate>
+        <fieldset>
+          <legend>Find them by</legend>
+          <div class="pick">
+            <label><input type="radio" name="kind" value="name" checked><span><b>Meta username</b><small>Their @name, not their display name</small></span></label>
+            <label><input type="radio" name="kind" value="code"><span><b>Headset code</b><small>Bottom left of the in-game Settings</small></span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="who" id="whoLabel">Meta username</label>
+          <input id="who" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="addError">
+        </div>
+        <fieldset>
+          <legend>What they get</legend>
+          <div class="pick">
+            <label><input type="radio" name="rank" value="low" checked><span><b>Low mod</b><small>Small menu: kick, bring, fly, go invisible, mod room</small></span></label>
+            <label><input type="radio" name="rank" value="full"><span><b>Full mod menu</b><small>Everything in the mod menu except owner powers</small></span></label>
+          </div>
+        </fieldset>
+        <p class="bad" id="addError" role="alert"></p>
+        <div class="field"><button class="gold" type="submit">Add to the list</button></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 id="crewTitle">Mods</h2>
+      <p class="soft" id="empty">Nobody yet. Add your first mod above.</p>
+      <ul class="crew" id="crew"></ul>
+      <p class="soft field">Saved changes reach every headset within about 7 minutes. Someone you remove can keep mod in the room they're in until they leave it. Owners are set in Unity, not here.</p>
+    </section>
+  </div>
+</main>
+
+<section id="bar" aria-label="Changes to save" hidden>
+  <div>
+    <div id="steps" hidden>
+      <b id="stepsTitle"></b>
+      <ol>
+        <li>On the <a id="open" target="_blank" rel="noopener noreferrer">GitHub page</a>, sign in as lemonzazxx-maker if it asks.</li>
+        <li class="mouse">Click in the big text box. Select everything (<kbd>Ctrl+A</kbd>) and paste (<kbd>Ctrl+V</kbd>).</li>
+        <li class="touch">Press and hold in the big text box. Tap <b>Select all</b>, then <b>Paste</b>.</li>
+        <li>Press the green <b>Update</b> button, then come back here.</li>
+      </ol>
+      <textarea id="copyBox" readonly aria-label="Text to copy" hidden></textarea>
+    </div>
+    <div class="barRow">
+      <b id="count" role="status"></b>
+      <button class="quiet" id="undo" type="button">Undo all</button>
+      <button class="quiet" id="check" type="button" hidden>Check it saved</button>
+      <button class="gold" id="go" type="button">Copy and open GitHub</button>
+    </div>
+  </div>
+</section>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+// The game reads this gist (Resources/Beta/beta_settings.txt). BetaNote.Read and ModList.Online say what the lines mean.
+const USER = "lemonzazxx-maker", GIST = "9a8c6c3bbd1db3609eb1bbd3f1e4a1cc", FILE = "beta.txt";
+const $ = id => document.getElementById(id);
+let live = null, copied = false, asking = false, askedAt = 0, toastTimer;
+const edits = new Map();      // what was changed -> how to change the file. Replayed on the newest file, so nothing made elsewhere is lost.
+
+// ---------------------------------------------------------------- the switch file
+function parts(line) {
+  const l = line.trim().replace(/^\uFEFF/, ""), eq = l.indexOf("=");
+  if (eq <= 0 || l[0] === "#") return null;
+  return { key: l.slice(0, eq).trim().toLowerCase(), value: l.slice(eq + 1).trim() };
+}
+const lines = t => t.replace(/\r/g, "").replace(/\n+$/, "").split("\n");
+const tidy = t => lines(t).join("\n") + "\n";
+const KEYS = { name: { full: "mod", low: "helper" }, code: { full: "modcode", low: "helpercode" } };
+
+function read(t) {
+  const s = { beta: null, message: "", mods: [] }, seen = new Map();
+  for (const line of lines(t)) {
+    const p = parts(line);
+    if (!p) continue;
+    if (p.key === "beta") { const v = p.value.toLowerCase(); if (v === "on" || v === "off") s.beta = v === "on"; }
+    else if (p.key === "message") s.message = p.value;
+    else for (const kind in KEYS) for (const rank in KEYS[kind]) if (KEYS[kind][rank] === p.key && p.value) {
+      const id = kind + ":" + p.value.toLowerCase(), old = seen.get(id);
+      if (old) { if (rank === "full") old.rank = "full"; }        // listed twice: the higher one counts, as in the game
+      else { const m = { id, kind, value: p.value, rank }; seen.set(id, m); s.mods.push(m); }
+    }
+  }
+  return s;
+}
+/** Puts one line where the first match was (or adds it) and drops any other match. line = null takes it away. */
+function put(t, match, line, first) {
+  const out = [];
+  let done = line === null;
+  for (const old of lines(t)) {
+    const p = parts(old);
+    if (!p || !match(p)) out.push(old);
+    else if (!done) { out.push(line); done = true; }
+  }
+  if (!done) first ? out.unshift(line) : out.push(line);
+  return out.join("\n") + "\n";
+}
+const setLine = (name, value) => t => put(t, p => p.key === name, name + "=" + value, name === "beta");
+const setMod = (kind, value, rank) => t => put(t, p => Object.values(KEYS[kind]).includes(p.key) && p.value.toLowerCase() === value.toLowerCase(), rank ? KEYS[kind][rank] + "=" + value : null);
+
+// ---------------------------------------------------------------- changes that aren't live yet
+const draft = () => [...edits.values()].reduce((t, f) => f(t), tidy(live));
+function edit(what, how) {
+  edits.set(what, how);
+  prune();
+  copied = false;             // what was copied is out of date now
+  show();
+}
+function prune() { for (const [what, how] of edits) if (how(live) === tidy(live)) edits.delete(what); }
+
+/** Reads the file from GitHub again. asked = the person pressed a button, so tell them how it went. */
+async function look(asked) {
+  if (asking) return;
+  asking = true;
+  askedAt = Date.now();
+  try {
+    let r;
+    try { r = await fetch("https://api.github.com/gists/" + GIST + "?t=" + askedAt, { cache: "no-store", headers: { Accept: "application/vnd.github+json" } }); }
+    catch { throw new Error("Can't reach GitHub. Check your internet and try again."); }
+    if (r.status === 403 || r.status === 429) throw new Error("GitHub has been asked too often. Wait a while, then try again.");
+    if (!r.ok) throw new Error("GitHub had a problem (" + r.status + "). Try again.");
+    const f = ((await r.json()).files || {})[FILE];
+    if (!f || f.truncated) throw new Error("Couldn't find " + FILE + " on GitHub.");
+    const had = edits.size;
+    live = f.content;
+    prune();
+    if (had && !edits.size) { copied = false; toast("Saved. Headsets get it within about 7 minutes."); }
+    else if (asked && had) toast("Not saved yet. If you just pressed Update, wait a minute and check again.", true);
+    show();
+  } catch (e) {
+    if (live === null) { $("waitSays").textContent = e.message; $("retryBox").hidden = false; }
+    else if (asked) toast(e.message, true);
+  } finally { asking = false; }
+}
+
+// ---------------------------------------------------------------- the page
+function toast(words, error) {
+  clearTimeout(toastTimer);
+  const t = $("toast");
+  t.textContent = words;
+  t.className = error ? "error" : "";
+  t.hidden = false;
+  toastTimer = setTimeout(() => t.hidden = true, error ? 9000 : 5000);
+}
+function show() {
+  $("wait").hidden = true;
+  $("panel").hidden = false;
+  const s = read(draft()), was = read(live), b = $("beta");
+  b.setAttribute("aria-checked", String(s.beta === true));
+  b.firstElementChild.textContent = s.beta === null ? "?" : s.beta ? "ON" : "OFF";
+  $("betaSays").textContent = s.beta === null ? "Not set. Turn it on so the game can read the file."
+    : s.beta !== was.beta ? (s.beta ? "Everyone can play once you save." : "Once you save, players get a 15 second warning, then wait on Skull Mountain.")
+    : s.beta ? "Everyone can play." : "Everyone waits on Skull Mountain.";
+  if (document.activeElement !== $("message")) $("message").value = s.message;
+  $("crewTitle").textContent = s.mods.length ? "Mods (" + s.mods.length + ")" : "Mods";
+  $("empty").hidden = s.mods.length > 0;
+  $("crew").replaceChildren(...s.mods.map(m => {
+    const li = document.createElement("li"), who = document.createElement("div"), name = document.createElement("b"), kind = document.createElement("small");
+    name.textContent = m.value;
+    kind.textContent = (m.kind === "name" ? "Meta username" : "Headset code") + (edits.has(m.id) ? ", not saved yet" : "");
+    who.append(name, kind);
+    const rank = document.createElement("select");
+    rank.setAttribute("aria-label", "What " + m.value + " gets");
+    rank.add(new Option("Low mod", "low"));
+    rank.add(new Option("Full mod menu", "full"));
+    rank.value = m.rank;
+    rank.onchange = () => edit(m.id, setMod(m.kind, m.value, rank.value));
+    const off = document.createElement("button");
+    off.type = "button"; off.className = "plain"; off.textContent = "Remove";
+    off.setAttribute("aria-label", "Remove " + m.value);
+    off.onclick = () => edit(m.id, setMod(m.kind, m.value, null));
+    li.append(who, rank, off);
+    return li;
+  }));
+  $("bar").hidden = !edits.size;
+  $("count").textContent = edits.size + (edits.size === 1 ? " change" : " changes") + " not saved yet";
+  $("steps").hidden = $("check").hidden = !copied;
+  $("go").textContent = copied ? "Copy again" : "Copy and open GitHub";
+}
+
+$("open").href = "https://gist.github.com/" + USER + "/" + GIST + "/edit";
+$("retry").onclick = () => { $("retryBox").hidden = true; $("waitSays").textContent = "Reading the beta file..."; look(true); };
+$("beta").onclick = () => edit("beta", setLine("beta", read(draft()).beta ? "off" : "on"));
+$("message").oninput = () => edit("message", setLine("message", $("message").value.replace(/\s+/g, " ").trim()));
+$("undo").onclick = () => { edits.clear(); copied = false; show(); };
+$("check").onclick = () => look(true);
+$("go").onclick = async () => {
+  const again = copied, box = $("copyBox");
+  let ok = true;
+  box.value = draft();
+  try { await navigator.clipboard.writeText(box.value); } catch { ok = false; }
+  copied = true;
+  show();
+  box.hidden = ok;
+  $("stepsTitle").textContent = ok ? "Copied. Now save it on GitHub:" : "Copy the text in the box below, then save it on GitHub:";
+  if (!ok) { box.focus(); box.select(); }
+  else if (!again) window.open($("open").href, "_blank", "noopener");
+};
+document.querySelectorAll("[name=kind]").forEach(r => r.onchange = () => { $("whoLabel").textContent = r.value === "name" ? "Meta username" : "Headset code"; $("addError").textContent = ""; });
+$("addForm").onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(e.target), kind = f.get("kind");
+  let who = $("who").value.trim(), wrong = "";
+  if (kind === "name") {
+    who = who.replace(/^@/, "");
+    if (!/^[A-Za-z0-9._-]{1,20}$/.test(who)) wrong = who ? "A Meta username is up to 20 letters, numbers, dots, dashes or underscores, with no spaces." : "Type their Meta username first.";
+  } else {
+    who = who.toLowerCase();
+    if (!/^[0-9a-f]{12,64}$/.test(who)) wrong = who ? "A headset code is 12 characters: numbers and the letters a to f." : "Type their headset code first.";
+  }
+  $("addError").textContent = wrong;
+  if (wrong) { $("who").focus(); return; }
+  edit(kind + ":" + who.toLowerCase(), setMod(kind, who, f.get("rank")));
+  $("who").value = "";
+};
+// back from GitHub: see whether it saved
+addEventListener("focus", () => { if (live !== null && Date.now() - askedAt > (copied ? 5000 : 60000)) look(false); });
+addEventListener("beforeunload", e => { if (edits.size && !copied) e.preventDefault(); });
+
+try { localStorage.removeItem("ape_admin_key"); sessionStorage.removeItem("ape_admin_key"); } catch {}      // the first version of this page kept a key
+look(false);
+</script>
+</body>
+</html>
